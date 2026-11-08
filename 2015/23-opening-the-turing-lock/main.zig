@@ -62,7 +62,6 @@ fn parse(init: std.process.Init, file: std.Io.File) !State {
     while (try reader.interface.takeDelimiter('\n')) |line| {
         var iterator = std.mem.splitAny(u8, line, " ,+");
 
-        std.debug.print("{s}\n", .{line});
         const code = std.meta.stringToEnum(Code, iterator.next() orelse return error.InvalidInstruction) orelse return error.InvalidInstruction;
 
         var register: Register = .a;
