@@ -32,11 +32,14 @@ fn parse_part(arg: []const u8) !Part {
     return AocError.InvalidPart;
 }
 
-fn parseOffset(arg: []const u8) !i8 {
-    return std.fmt.parseInt(i8, arg, 10) catch  {
+fn parseOffset(iterator:anytype) !i8 {
 
-        std.debug.print("{s}\n", .{arg});
-        std.debug.print("{d}\n", .{arg.len});
+    const rawOffset = while (true) {
+        const raw = iterator.next() orelse return error.InvalidInstruction;
+        if (raw.len > 0) break raw;
+    };
+
+    return std.fmt.parseInt(i8, rawOffset, 10) catch  {
         return error.InvalidOffset;
     };
 }
@@ -66,21 +69,15 @@ fn parse(init: std.process.Init, file: std.Io.File) !State {
         var offset: i8 = 0;
         switch (code) {
             .jmp => {
-                const rawOffset = iterator.next() orelse return error.InvalidInstruction;
-                offset = try parseOffset(rawOffset);
+                offset = try parseOffset(&iterator);
             },
 
             .jio, .jie => {
                 const rawRegister = iterator.next() orelse return error.InvalidInstruction;
-                
+
                 register = std.meta.stringToEnum(Register, rawRegister) orelse return error.InvalidInstruction;
 
-                const rawOffset = while (true) {
-                    const raw = iterator.next() orelse return error.InvalidInstruction;
-                    if (raw.len > 0) break raw;
-                };
-                    
-                offset = try parseOffset(rawOffset);
+                offset = try parseOffset(&iterator);
             },
             .inc, .hlf, .tpl => {
                 const rawRegister = iterator.next() orelse return error.InvalidInstruction;
@@ -109,7 +106,7 @@ fn part1(init: std.process.Init, file: std.Io.File) !u64 {
 }
 
 fn part2(init: std.process.Init, file: std.Io.File) !u64 {
-    {
+{
         const buffer = try init.gpa.alloc(u8, 1024);
         defer init.gpa.free(buffer);
         defer file.close(init.io);
