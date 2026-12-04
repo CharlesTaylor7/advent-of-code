@@ -1,5 +1,3 @@
-
-
 export def start [year: int@"nu-complete-year" day: int@"nu-complete-day" template?: string@"nu-complete-template"] {
   let url = $"https://adventofcode.com/($year)/day/($day)" 
   ^open $url
@@ -12,7 +10,7 @@ export def start [year: int@"nu-complete-year" day: int@"nu-complete-day" templa
   | get title
   | first
   | split row --regex '[ ,]+'
-  | str downcase
+  | str lowercase 
   | str join "-"
 
   let dir = $"($year)/($day | fill -w 2 -c 0 -a r)-($title)"
