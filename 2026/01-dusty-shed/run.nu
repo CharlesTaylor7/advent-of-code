@@ -29,7 +29,6 @@ export def part1 [] {
 } 
 
 export def part2 [] {
-
   split row "\n"
   | uniq --count
   | sort-by count 
